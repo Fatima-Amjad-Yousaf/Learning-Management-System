@@ -1,0 +1,53 @@
+﻿@{
+    Layout = "_StudentLayout";
+    ViewBag.Title = "Registered Courses";
+}
+
+<div class="container mt-4">
+    <h3>📝 Registered Courses</h3>
+
+    <table class="table table-striped mt-3">
+        <thead class="table-dark">
+            <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="regCourses"></tbody>
+    </table>
+</div>
+
+<script>
+    function loadCourses() {
+        fetch('/Student/RegisteredCourses')
+            .then(r => r.json())
+            .then(data => {
+                let rows = '';
+                data.forEach(c => {
+                    rows += `<tr>
+                        <td>${c.courseCode}</td>
+                        <td>${c.courseName}</td>
+                        <td>
+                            <button class="btn btn-danger btn-sm"
+                                onclick="unregister(${c.courseId})">
+                                Unregister
+                            </button>
+                        </td>
+                    </tr>`;
+                });
+                document.getElementById('regCourses').innerHTML = rows;
+            });
+    }
+
+    function unregister(id) {
+        fetch('/Student/UnregisterCourse?courseId=' + id, { method: 'POST' })
+            .then(r => r.text())
+            .then(msg => {
+                alert(msg);
+                loadCourses();
+            });
+    }
+
+    loadCourses();
+</script>

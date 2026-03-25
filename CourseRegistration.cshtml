@@ -1,0 +1,97 @@
+﻿@{
+    Layout = "_StudentLayout";
+    ViewBag.Title = "Course Registration";
+}
+
+<div class="container mt-4">
+    <h3 class="mb-4">📘 Course Registration</h3>
+
+    <!-- Course Dropdown -->
+    <div class="mb-3">
+        <label class="form-label">Select Course</label>
+        <select id="courseSelect" class="form-select">
+            <option value="">-- Select Course --</option>
+        </select>
+    </div>
+
+    <!-- Course Info Card -->
+    <div id="courseCard" class="card d-none shadow">
+        <div class="card-body">
+            <h5 id="courseName"></h5>
+            <p><strong>Code:</strong> <span id="courseCode"></span></p>
+            <p><strong>Teacher:</strong> <span id="teacherName"></span></p>
+            <p><strong>Status:</strong> <span id="statusBadge"></span></p>
+
+            <button id="actionBtn" class="btn"></button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const select = document.getElementById("courseSelect");
+    const card = document.getElementById("courseCard");
+
+    // Load assigned courses into dropdown
+    fetch('/Student/AssignedCourses')
+        .then(res => res.json())
+        .then(data => {
+            data.forEach(c => {
+                select.innerHTML += `
+                    <option value="${c.courseId}">
+                        ${c.courseCode} - ${c.courseName}
+                    </option>`;
+            });
+        });
+
+    // On course change
+    select.addEventListener("change", function () {
+        const id = this.value;
+        if (!id) {
+            card.classList.add("d-none");
+            return;
+        }
+
+        fetch(`/Student/CourseDetails?courseId=${id}`)
+            .then(res => res.json())
+            .then(c => {
+                card.classList.remove("d-none");
+
+                document.getElementById("courseName").innerText = c.courseName;
+                document.getElementById("courseCode").innerText = c.courseCode;
+                document.getElementById("teacherName").innerText = c.teacherName;
+
+                const badge = document.getElementById("statusBadge");
+                const btn = document.getElementById("actionBtn");
+
+                if (c.isRegistered) {
+                    badge.innerHTML = `<span class="badge bg-success">Registered</span>`;
+                    btn.innerText = "Unregister";
+                    btn.className = "btn btn-danger";
+                    btn.onclick = () => unregister(c.courseId);
+                } else {
+                    badge.innerHTML = `<span class="badge bg-secondary">Not Registered</span>`;
+                    btn.innerText = "Register";
+                    btn.className = "btn btn-primary";
+                    btn.onclick = () => register(c.courseId);
+                }
+            });
+    });
+
+    function register(id) {
+        fetch(`/Student/RegisterCourse?courseId=${id}`, { method: 'POST' })
+            .then(r => r.text())
+            .then(msg => {
+                alert(msg);
+                select.dispatchEvent(new Event("change"));
+            });
+    }
+
+    function unregister(id) {
+        fetch(`/Student/UnregisterCourse?courseId=${id}`, { method: 'POST' })
+            .then(r => r.text())
+            .then(msg => {
+                alert(msg);
+                select.dispatchEvent(new Event("change"));
+            });
+    }
+</script>

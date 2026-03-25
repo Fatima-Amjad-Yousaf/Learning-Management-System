@@ -1,0 +1,110 @@
+﻿@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h3>Assign Course to Teacher</h3>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <select id="teacher" class="form-control mb-2"></select>
+        <select id="course" class="form-control mb-2"></select>
+
+        <button class="btn btn-primary" id="assignBtn" onclick="assign()">Assign</button>
+        <button class="btn btn-secondary d-none" id="updateBtn" onclick="update()">Update</button>
+    </div>
+</div>
+
+<h5>Already Assigned</h5>
+<table class="table table-bordered">
+    <thead class="table-primary">
+        <tr>
+            <th>Teacher</th>
+            <th>Course</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody id="list"></tbody>
+</table>
+
+<script>
+    let editId = null;
+
+    function loadData() {
+        fetch('/Admin/GetAssignedCoursesTeachers')
+            .then(r => r.json())
+            .then(d => {
+                list.innerHTML = d.map(x =>
+                    `<tr>
+                        <td>${x.fullName}</td>
+                        <td>${x.courseName}</td>
+                        <td>
+                            <button class="btn btn-sm btn-primary" onclick="edit('${x.fullName}','${x.courseName}')">Edit</button>
+                            <button class="btn btn-sm btn-danger" onclick="remove('${x.fullName}','${x.courseName}')">Delete</button>
+                        </td>
+                    </tr>`).join('');
+            });
+    }
+
+    fetch('/Admin/GetTeachers').then(r=>r.json())
+    .then(d => teacher.innerHTML = d.map(x =>
+        `<option value="${x.teacherId}">${x.fullName}</option>`).join(''));
+
+    fetch('/Admin/GetCourses').then(r=>r.json())
+    .then(d => course.innerHTML = d.map(x =>
+        `<option value="${x.courseId}">${x.courseName}</option>`).join(''));
+
+    function assign() {
+        fetch('/Admin/AssignCourseToTeacher', {
+            method:'POST',
+            headers:{'Content-Type':'application/x-www-form-urlencoded'},
+            body:`teacherId=${teacher.value}&courseId=${course.value}`
+        }).then(r=>r.json())
+        .then(d=>{
+            alert(d.message);
+            loadData();
+        });
+    }
+
+    function edit(teacherName, courseName){
+        teacher.value = Array.from(teacher.options).find(o=>o.text.includes(teacherName)).value;
+        course.value = Array.from(course.options).find(o=>o.text.includes(courseName)).value;
+        editId = {teacher: teacher.value, course: course.value};
+
+        document.getElementById('assignBtn').classList.add('d-none');
+        document.getElementById('updateBtn').classList.remove('d-none');
+    }
+
+    function update(){
+        if(!editId) return;
+
+        fetch('/Admin/DeleteTeacherCourseAssignment', {
+            method:'POST',
+            headers:{'Content-Type':'application/x-www-form-urlencoded'},
+            body:`teacherId=${editId.teacher}&courseId=${editId.course}`
+        }).then(()=> {
+            assign();
+            editId = null;
+            document.getElementById('assignBtn').classList.remove('d-none');
+            document.getElementById('updateBtn').classList.add('d-none');
+        });
+    }
+
+    function remove(teacherName, courseName){
+        if(!confirm('Are you sure?')) return;
+
+        const tId = Array.from(teacher.options).find(o=>o.text.includes(teacherName)).value;
+        const cId = Array.from(course.options).find(o=>o.text.includes(courseName)).value;
+
+        fetch('/Admin/DeleteTeacherCourseAssignment', {
+            method:'POST',
+            headers:{'Content-Type':'application/x-www-form-urlencoded'},
+            body:`teacherId=${tId}&courseId=${cId}`
+        }).then(r=>r.json())
+        .then(d=>{
+            alert(d.message);
+            loadData();
+        });
+    }
+
+    loadData();
+</script>

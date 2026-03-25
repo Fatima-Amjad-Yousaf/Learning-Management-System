@@ -1,0 +1,72 @@
+﻿@model List<Course>
+@{
+    Layout = "~/Views/Shared/_TeacherLayout.cshtml";
+    ViewBag.Title = "Courses";
+}
+
+<h3>Your Courses</h3>
+
+<select class="form-select mb-3" id="courseSelect">
+    <option value="">-- Select Course --</option>
+    @foreach (var c in Model)
+    {
+        <option value="@c.CourseId">@c.CourseName</option>
+    }
+</select>
+
+<input type="date" id="attDate" class="form-control mb-3" />
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Roll No</th>
+            <th>Name</th>
+            <th>Present</th>
+        </tr>
+    </thead>
+    <tbody id="studentTable"></tbody>
+</table>
+
+<button class="btn btn-success" onclick="saveAttendance()">Save Attendance</button>
+
+@section Scripts {
+    <script>
+        let students = [];
+
+        document.getElementById("courseSelect").addEventListener("change", function () {
+            fetch(`/Teacher/GetStudentsByCourse?courseId=${this.value}`)
+                .then(res => res.json())
+                .then(data => {
+                    students = data;
+                    let rows = "";
+                    data.forEach(s => {
+                        rows += `<tr>
+                                    <td>${s.rollNo}</td>
+                                    <td>${s.fullName}</td>
+                                    <td><input type="checkbox" value="${s.studentId}" /></td>
+                                 </tr>`;
+                    });
+                    document.getElementById("studentTable").innerHTML = rows;
+                });
+        });
+
+        function saveAttendance() {
+            let present = [];
+            document.querySelectorAll("input[type=checkbox]:checked").forEach(c => {
+                present.push(parseInt(c.value));
+            });
+
+            fetch("/Teacher/MarkAttendance", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    courseId: document.getElementById("courseSelect").value,
+                    date: document.getElementById("attDate").value,
+                    presentStudents: present
+                })
+            })
+            .then(res => res.json())
+            .then(r => alert(r.message));
+        }
+    </script>
+}

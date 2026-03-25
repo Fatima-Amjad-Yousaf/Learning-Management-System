@@ -1,0 +1,42 @@
+﻿@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h3>Edit Student</h3>
+
+<div class="card">
+    <div class="card-body">
+        <input type="hidden" id="studentId" value="@Context.Request.Query["id"]" />
+
+        <label>Full Name</label>
+        <input id="fullName" class="form-control mb-2" />
+
+        <label>Roll No</label>
+        <input id="rollNo" class="form-control mb-2" />
+
+        <label>Registration No</label>
+        <input id="regNo" class="form-control mb-3" />
+
+        <button class="btn btn-primary" onclick="updateStudent()">Update</button>
+        <a href="/Admin/Students" class="btn btn-secondary">Back</a>
+    </div>
+</div>
+
+<script>
+    function updateStudent() {
+        fetch('/Admin/EditStudent', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body:
+                `studentId=${studentId.value}` +
+                `&fullName=${fullName.value}` +
+                `&rollNo=${rollNo.value}` +
+                `&regNo=${regNo.value}`
+        })
+        .then(r => r.json())
+        .then(d => {
+            alert(d.message);
+            if (d.success) window.location.href = '/Admin/Students';
+        });
+    }
+</script>

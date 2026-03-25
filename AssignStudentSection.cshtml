@@ -1,0 +1,110 @@
+﻿@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h3>Assign Student to Section</h3>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <select id="student" class="form-control mb-2"></select>
+        <select id="section" class="form-control mb-2"></select>
+
+        <button class="btn btn-primary" id="assignBtn" onclick="assign()">Assign</button>
+        <button class="btn btn-secondary d-none" id="updateBtn" onclick="update()">Update</button>
+    </div>
+</div>
+
+<h5>Already Assigned</h5>
+<table class="table table-bordered">
+    <thead class="table-primary">
+        <tr>
+            <th>Student</th>
+            <th>Section</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody id="list"></tbody>
+</table>
+
+<script>
+    let editId = null;
+
+    function loadData() {
+        fetch('/Admin/GetAssignedStudentSections')
+            .then(r => r.json())
+            .then(d => {
+                list.innerHTML = d.map(x =>
+                    `<tr>
+                        <td>${x.fullName}</td>
+                        <td>${x.sectionName}</td>
+                        <td>
+                            <button class="btn btn-sm btn-primary" onclick="edit('${x.fullName}','${x.sectionName}')">Edit</button>
+                            <button class="btn btn-sm btn-danger" onclick="remove('${x.fullName}','${x.sectionName}')">Delete</button>
+                        </td>
+                    </tr>`).join('');
+            });
+    }
+
+    fetch('/Admin/GetStudents').then(r=>r.json())
+    .then(d => student.innerHTML = d.map(x =>
+        `<option value="${x.studentId}">${x.fullName}</option>`).join(''));
+
+    fetch('/Admin/GetSections').then(r=>r.json())
+    .then(d => section.innerHTML = d.map(x =>
+        `<option value="${x.sectionId}">${x.sectionName}</option>`).join(''));
+
+    function assign() {
+        fetch('/Admin/AssignStudentToSection', {
+            method:'POST',
+            headers:{'Content-Type':'application/x-www-form-urlencoded'},
+            body:`studentId=${student.value}&sectionId=${section.value}`
+        }).then(r=>r.json())
+        .then(d=>{
+            alert(d.message);
+            loadData();
+        });
+    }
+
+    function edit(studentName, sectionName){
+        student.value = Array.from(student.options).find(o=>o.text.includes(studentName)).value;
+        section.value = Array.from(section.options).find(o=>o.text.includes(sectionName)).value;
+        editId = {student: student.value, section: section.value};
+
+        document.getElementById('assignBtn').classList.add('d-none');
+        document.getElementById('updateBtn').classList.remove('d-none');
+    }
+
+    function update(){
+        if(!editId) return;
+
+        fetch('/Admin/DeleteStudentSectionAssignment', {
+            method:'POST',
+            headers:{'Content-Type':'application/x-www-form-urlencoded'},
+            body:`studentId=${editId.student}&sectionId=${editId.section}`
+        }).then(()=> {
+            assign();
+            editId = null;
+            document.getElementById('assignBtn').classList.remove('d-none');
+            document.getElementById('updateBtn').classList.add('d-none');
+        });
+    }
+
+    function remove(studentName, sectionName){
+        if(!confirm('Are you sure?')) return;
+
+        const sId = Array.from(student.options).find(o=>o.text.includes(studentName)).value;
+        const secId = Array.from(section.options).find(o=>o.text.includes(sectionName)).value;
+
+        fetch('/Admin/DeleteStudentSectionAssignment', {
+            method:'POST',
+            headers:{'Content-Type':'application/x-www-form-urlencoded'},
+            body:`studentId=${sId}&sectionId=${secId}`
+        }).then(r=>r.json())
+        .then(d=>{
+            alert(d.message);
+            loadData();
+        });
+    }
+
+    loadData();
+</script>

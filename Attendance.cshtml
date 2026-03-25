@@ -1,0 +1,29 @@
+﻿@model List<Attendance>
+@{
+    Layout = "~/Views/Shared/_TeacherLayout.cshtml";
+}
+
+<h3>Attendance Records</h3>
+
+<table class="table table-striped">
+    <tr>
+        <th>Date</th>
+        <th>Course</th>
+        <th>Student</th>
+        <th>Status</th>
+    </tr>
+
+    @foreach (var a in Model)
+    {
+        <tr>
+            <td>@a.Date</td>
+            <td>@a.Course.CourseName</td>
+            <td>@a.Student.FullName</td>
+            <td>
+                <span class="badge @(a.IsPresent ? "bg-success" : "bg-danger")">
+                    @(a.IsPresent ? "Present" : "Absent")
+                </span>
+            </td>
+        </tr>
+    }
+</table>

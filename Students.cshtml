@@ -1,0 +1,78 @@
+﻿@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h3>Students</h3>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <input id="fullName" class="form-control mb-2" placeholder="Full Name">
+        <input id="rollNo" class="form-control mb-2" placeholder="Roll No">
+        <input id="regNo" class="form-control mb-2" placeholder="Registration No">
+        <input id="username" class="form-control mb-2" placeholder="Username">
+
+        <button class="btn btn-primary" onclick="addStudent()">Add Student</button>
+    </div>
+</div>
+
+<table class="table table-bordered">
+    <thead class="table-primary">
+        <tr>
+            <th>Name</th>
+            <th>Roll No</th>
+            <th>Reg No</th>
+            <th>Username</th>
+            <th>Status</th>
+            <th width="200">Actions</th>
+        </tr>
+    </thead>
+    <tbody id="studentsTable"></tbody>
+</table>
+
+<script>
+    function loadStudents() {
+        fetch('/Admin/GetAllStudents')
+            .then(r => r.json())
+            .then(data => {
+                let rows = '';
+                data.forEach(s => {
+                    rows += `<tr>
+                        <td>${s.fullName}</td>
+                        <td>${s.rollNo}</td>
+                        <td>${s.registrationNo}</td>
+                        <td>${s.username}</td>
+                        <td>${s.isActive ? 'Active' : 'Inactive'}</td>
+                        <td>
+                            <a class="btn btn-primary btn-sm" href="/Admin/EditStudent?id=${s.studentId}">Edit</a>
+                            <button class="btn btn-danger btn-sm" onclick="deleteStudent(${s.studentId})">Delete</button>
+                        </td>
+                    </tr>`;
+                });
+                document.getElementById('studentsTable').innerHTML = rows;
+            });
+    }
+
+    function addStudent() {
+        fetch('/Admin/AddStudent', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: `fullName=${fullName.value}&rollNo=${rollNo.value}&regNo=${regNo.value}&username=${username.value}`
+        }).then(r => r.json()).then(d => {
+            alert(d.message);
+            loadStudents();
+        });
+    }
+
+    function deleteStudent(id) {
+        fetch('/Admin/DeleteStudent', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: `studentId=${id}`
+        }).then(r => r.json()).then(d => {
+            alert(d.message);
+            loadStudents();
+        });
+    }
+
+    loadStudents();
+</script>

@@ -1,0 +1,34 @@
+﻿
+@{
+    Layout = "_StudentLayout";
+    ViewBag.Title = "Assigned Courses";
+}
+
+<div class="container mt-4">
+    <h3>📘 Assigned Courses</h3>
+
+    <table class="table table-bordered mt-3">
+        <thead class="table-dark">
+            <tr>
+                <th>Code</th>
+                <th>Name</th>
+            </tr>
+        </thead>
+        <tbody id="courseTable"></tbody>
+    </table>
+</div>
+
+<script>
+    fetch('/Student/AssignedCourses')
+        .then(res => res.json())
+        .then(data => {
+            let rows = '';
+            data.forEach(c => {
+                rows += `<tr>
+                            <td>${c.courseCode}</td>
+                            <td>${c.courseName}</td>
+                         </tr>`;
+            });
+            document.getElementById('courseTable').innerHTML = rows;
+        });
+</script>

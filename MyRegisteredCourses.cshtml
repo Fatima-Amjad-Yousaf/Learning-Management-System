@@ -1,0 +1,71 @@
+﻿@{
+    Layout = "_StudentLayout";
+    ViewBag.Title = "My Registered Courses";
+}
+
+<div class="container mt-4">
+    <h3 class="mb-3">📝 My Registered Courses</h3>
+
+    <table class="table table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Code</th>
+                <th>Course Name</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="regBody"></tbody>
+    </table>
+
+    <div id="emptyMsg" class="alert alert-info d-none">
+        You are not registered in any course yet.
+    </div>
+</div>
+
+<script>
+    function loadRegisteredCourses() {
+        fetch('/Student/RegisteredCourses')
+            .then(res => res.json())
+            .then(data => {
+
+                const body = document.getElementById("regBody");
+                const empty = document.getElementById("emptyMsg");
+
+                body.innerHTML = "";
+
+                if (data.length === 0) {
+                    empty.classList.remove("d-none");
+                    return;
+                }
+
+                empty.classList.add("d-none");
+
+                data.forEach(c => {
+                    body.innerHTML += `
+                        <tr>
+                            <td>${c.courseCode}</td>
+                            <td>${c.courseName}</td>
+                            <td>
+                                <button class="btn btn-danger btn-sm"
+                                    onclick="unregister(${c.courseId})">
+                                    Unregister
+                                </button>
+                            </td>
+                        </tr>`;
+                });
+            });
+    }
+
+    function unregister(id) {
+        fetch('/Student/UnregisterCourse?courseId=' + id, {
+            method: 'POST'
+        })
+        .then(r => r.text())
+        .then(msg => {
+            alert(msg);
+            loadRegisteredCourses();
+        });
+    }
+
+    loadRegisteredCourses();
+</script>

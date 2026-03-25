@@ -1,0 +1,76 @@
+﻿@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h3>Teachers</h3>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <input id="tName" class="form-control mb-2" placeholder="Full Name">
+        <input id="tEmail" class="form-control mb-2" placeholder="Email">
+        <input id="tUsername" class="form-control mb-2" placeholder="Username">
+
+        <button class="btn btn-primary" onclick="addTeacher()">Add Teacher</button>
+    </div>
+</div>
+
+<table class="table table-bordered">
+    <thead class="table-primary">
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Username</th>
+            <th>Status</th>
+            <th width="200">Actions</th>
+        </tr>
+    </thead>
+    <tbody id="teachersTable"></tbody>
+</table>
+
+<script>
+    function loadTeachers() {
+        fetch('/Admin/GetAllTeachers')
+            .then(r => r.json())
+            .then(data => {
+                let rows = '';
+                data.forEach(t => {
+                    rows += `<tr>
+                        <td>${t.fullName}</td>
+                        <td>${t.email}</td>
+                        <td>${t.username}</td>
+                        <td>${t.isActive ? 'Active' : 'Inactive'}</td>
+                        <td>
+                                <a class="btn btn-primary btn-sm" href="/Admin/EditTeacher?id=${t.teacherId}">Edit</a>
+    <button class="btn btn-danger btn-sm" onclick="deleteTeacher(${t.teacherId})">Delete</button>
+
+                        </td>
+                    </tr>`;
+                });
+                document.getElementById('teachersTable').innerHTML = rows;
+            });
+    }
+
+    function addTeacher() {
+        fetch('/Admin/AddTeacher', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: `fullName=${tName.value}&email=${tEmail.value}&username=${tUsername.value}`
+        }).then(r => r.json()).then(d => {
+            alert(d.message);
+            loadTeachers();
+        });
+    }
+
+    function deleteTeacher(id) {
+        fetch('/Admin/DeleteTeacher', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: `teacherId=${id}`
+        }).then(r => r.json()).then(d => {
+            alert(d.message);
+            loadTeachers();
+        });
+    }
+
+    loadTeachers();
+</script>

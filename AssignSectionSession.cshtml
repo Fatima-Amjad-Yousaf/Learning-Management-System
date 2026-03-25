@@ -1,0 +1,110 @@
+﻿@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h3>Assign Section to Session</h3>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <select id="section" class="form-control mb-2"></select>
+        <select id="session" class="form-control mb-2"></select>
+
+        <button class="btn btn-primary" id="assignBtn" onclick="assign()">Assign</button>
+        <button class="btn btn-secondary d-none" id="updateBtn" onclick="update()">Update</button>
+    </div>
+</div>
+
+<h5>Already Assigned</h5>
+<table class="table table-bordered">
+    <thead class="table-primary">
+        <tr>
+            <th>Section</th>
+            <th>Session</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody id="list"></tbody>
+</table>
+
+<script>
+    let editId = null;
+
+    function loadData() {
+        fetch('/Admin/GetAssignedSectionSessions')
+            .then(r => r.json())
+            .then(d => {
+                list.innerHTML = d.map(x =>
+                    `<tr>
+                        <td>${x.sectionName}</td>
+                        <td>${x.sessionName}</td>
+                        <td>
+                            <button class="btn btn-sm btn-primary" onclick="edit('${x.sectionName}','${x.sessionName}')">Edit</button>
+                            <button class="btn btn-sm btn-danger" onclick="remove('${x.sectionName}','${x.sessionName}')">Delete</button>
+                        </td>
+                    </tr>`).join('');
+            });
+    }
+
+    fetch('/Admin/GetSections').then(r=>r.json())
+    .then(d => section.innerHTML = d.map(x =>
+        `<option value="${x.sectionId}">${x.sectionName}</option>`).join(''));
+
+    fetch('/Admin/GetSessions').then(r=>r.json())
+    .then(d => session.innerHTML = d.map(x =>
+        `<option value="${x.sessionId}">${x.sessionName}</option>`).join(''));
+
+    function assign() {
+        fetch('/Admin/AssignSectionToSession', {
+            method:'POST',
+            headers:{'Content-Type':'application/x-www-form-urlencoded'},
+            body:`sectionId=${section.value}&sessionId=${session.value}`
+        }).then(r=>r.json())
+        .then(d=>{
+            alert(d.message);
+            loadData();
+        });
+    }
+
+    function edit(sectionName, sessionName){
+        section.value = Array.from(section.options).find(o=>o.text.includes(sectionName)).value;
+        session.value = Array.from(session.options).find(o=>o.text.includes(sessionName)).value;
+        editId = {section: section.value, session: session.value};
+
+        document.getElementById('assignBtn').classList.add('d-none');
+        document.getElementById('updateBtn').classList.remove('d-none');
+    }
+
+    function update(){
+        if(!editId) return;
+
+        fetch('/Admin/DeleteSectionSessionAssignment', {
+            method:'POST',
+            headers:{'Content-Type':'application/x-www-form-urlencoded'},
+            body:`sectionId=${editId.section}&sessionId=${editId.session}`
+        }).then(()=> {
+            assign();
+            editId = null;
+            document.getElementById('assignBtn').classList.remove('d-none');
+            document.getElementById('updateBtn').classList.add('d-none');
+        });
+    }
+
+    function remove(sectionName, sessionName){
+        if(!confirm('Are you sure?')) return;
+
+        const secId = Array.from(section.options).find(o=>o.text.includes(sectionName)).value;
+        const sessId = Array.from(session.options).find(o=>o.text.includes(sessionName)).value;
+
+        fetch('/Admin/DeleteSectionSessionAssignment', {
+            method:'POST',
+            headers:{'Content-Type':'application/x-www-form-urlencoded'},
+            body:`sectionId=${secId}&sessionId=${sessId}`
+        }).then(r=>r.json())
+        .then(d=>{
+            alert(d.message);
+            loadData();
+        });
+    }
+
+    loadData();
+</script>

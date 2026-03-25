@@ -1,0 +1,73 @@
+﻿@model IEnumerable<AMS.Models.AssignTeacher>
+
+@{
+    ViewBag.Title = "Assign Teacher";
+}
+
+<h2>
+    Assign Teacher to Course<a href="/Admin/Dashboard" class="btn btn-outline-primary">
+        <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+    </a>
+</h2>
+
+<form asp-action="AssignTeacher" method="post" class="row g-3 mb-4">
+    <div class="col-md-4">
+        <label class="form-label">Teacher</label>
+        <select name="teacherId" class="form-select" required>
+            <option value="">-- Select Teacher --</option>
+            @foreach (var teacher in ViewBag.Teachers)
+            {
+                <option value="@teacher.TeacherId">@teacher.FullName</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-4">
+        <label class="form-label">Course</label>
+        <select name="courseId" class="form-select" required>
+            <option value="">-- Select Course --</option>
+            @foreach (var course in ViewBag.Courses)
+            {
+                <option value="@course.CourseId">@course.CourseName</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-4 d-flex align-items-end">
+        <button type="submit" class="btn btn-success w-100">
+            Assign Course
+        </button>
+    </div>
+</form>
+
+<hr />
+
+<h4>Assigned Teachers</h4>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Teacher</th>
+            <th>Course</th>
+            <th style="width:150px">Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var a in Model)
+        {
+            <tr>
+                <td>@a.Teacher.FullName</td>
+                <td>@a.Course.CourseName</td>
+                <td>
+                    <a asp-action="EditAssignTeacher" asp-route-id="@a.AssignTeacherId"
+                       class="btn btn-sm btn-primary">Edit</a>
+                    <a asp-action="DeleteAssignTeacher" asp-route-id="@a.AssignTeacherId"
+                       class="btn btn-sm btn-danger"
+                       onclick="return confirm('Remove assignment?');">
+                        Delete
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

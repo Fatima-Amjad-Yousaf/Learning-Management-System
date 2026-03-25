@@ -1,0 +1,45 @@
+﻿@model IEnumerable<Section>
+
+<h2>
+    Manage Sections <a href="/Admin/Dashboard" class="btn btn-outline-primary">
+        <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+    </a>
+</h2>
+
+<form method="post" asp-action="AddSection">
+    <input type="text" name="sectionName" placeholder="Section Name" required />
+
+    <select name="sessionId" required>
+        <option value="">Select Session</option>
+        @foreach (var session in ViewBag.Sessions)
+        {
+            <option value="@session.SessionId">@session.SessionName</option>
+        }
+    </select>
+
+    <button type="submit">Add Section</button>
+</form>
+
+<hr />
+
+<table>
+    <thead>
+        <tr>
+            <th>Section</th>
+            <th>Session</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var s in Model)
+        {
+            <tr>
+                <td>@s.SectionName</td>
+                <td>@s.Session?.SessionName</td>
+                <td>
+                    <a asp-action="DeleteSection" asp-route-id="@s.SectionId">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

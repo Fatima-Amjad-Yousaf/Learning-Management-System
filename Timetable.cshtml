@@ -1,0 +1,15 @@
+﻿@model List<AssignTeacher>
+@{
+    Layout = "~/Views/Shared/_TeacherLayout.cshtml";
+}
+
+<h3>Timetable</h3>
+
+<ul class="list-group">
+    @foreach (var t in Model)
+    {
+        <li class="list-group-item">
+            📘 @t.Course.CourseName
+        </li>
+    }
+</ul>
